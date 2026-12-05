@@ -20,9 +20,22 @@ flowchart LR
 ```
 
 - **Local inference.** Models run on a private inference host, not a public API. Production and experimental models are kept strictly apart, and new models are qualified in isolation before they can serve traffic.
-- **AI gateway.** An internal, OpenAI-compatible control plane handles auth, policy, aliases, bounded queues, and relay. Admission is explicit and fails closed: maintenance windows and models that aren't actually loaded are refused instead of reported as healthy.
-- **Log pipeline and alerts.** A nightly pipeline turns raw operational logs into durable daily summaries. Failures page out to a central alert channel with cooldowns.
+- **AI gateway, log pipeline, and alerts.** See Projects below. Operational alerts go to a central channel with cooldowns.
 - **Governance as code.** Machine inventory, serving profiles, and agent rules live in Git as the single source of truth. Agents work read-only by default, never touch secrets, and stop at an approval gate before any destructive or production change. Every unit of work ends with a written closeout of what was done, what was verified, and what is still open.
+
+## Projects
+
+### AI gateway
+An internal, OpenAI-compatible control plane in front of local inference. It handles auth, policy, model aliases, bounded queues, and relay. Admission is explicit and fails closed: during maintenance windows, or when a model isn't actually loaded, requests are refused instead of reported as healthy.
+
+### LogCraft
+A nightly pipeline that turns a day of raw operational and agent logs from several machines into one durable daily summary. Each machine collects and refines its own logs in chunks through the gateway, and a merge step combines them into a single report. Merge failures raise an alert, and a day can be recovered and re-merged on its own. A from-scratch redesign is planned, focused on resumable chunks, retry queues, and a smaller footprint on the control-plane host.
+
+### Context Bridge
+Session closeout and shared memory for agents. When a unit of work ends, the agent records what was done, what was verified, what is still open, and what must not be inferred beyond the evidence. Open human decisions are kept there too, so the next agent or session picks up from facts instead of guessing.
+
+### AIX Bot
+A Flutter mobile app that puts the lab's AI services in my pocket, talking to the same backend services the agents use.
 
 ## The Grok Bot team
 
