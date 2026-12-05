@@ -29,13 +29,24 @@ flowchart LR
 An internal, OpenAI-compatible control plane in front of local inference. It handles auth, policy, model aliases, bounded queues, and relay. Admission is explicit and fails closed: during maintenance windows, or when a model isn't actually loaded, requests are refused instead of reported as healthy.
 
 ### LogCraft
-A nightly pipeline that turns a day of raw operational and agent logs from several machines into one durable daily summary. Each machine collects and refines its own logs in chunks through the gateway, and a merge step combines them into a single report. Merge failures raise an alert, and a day can be recovered and re-merged on its own. A from-scratch redesign is planned, focused on resumable chunks, retry queues, and a smaller footprint on the control-plane host.
+A nightly pipeline that turns a day of raw operational and agent logs from several machines into one durable daily summary. Each machine collects and refines its own logs in chunks through the gateway, and a merge step combines them into a single report. Merge failures raise an alert, and a day can be recovered and re-merged on its own. A standalone from-scratch redesign in Rust has just started, focused on resumable chunks, retry queues, and a smaller footprint on the control-plane host.
 
 ### Context Bridge
 Session closeout and shared memory for agents. When a unit of work ends, the agent records what was done, what was verified, what is still open, and what must not be inferred beyond the evidence. Open human decisions are kept there too, so the next agent or session picks up from facts instead of guessing.
 
 ### AIX Bot
-A Flutter mobile app that puts the lab's AI services in my pocket, talking to the same backend services the agents use.
+A modular assistant that brings conversation, native agents, and tools together in one bot, with a Rust core and a Flutter mobile app. A local end-to-end slice runs today; the production backend is still being chosen.
+
+### Unified Vault
+An encrypted vault for credentials and keys. Local qualification is done; product rollout is next.
+
+### LoomCraft
+An app builder that connects design, a visual builder, backend generation, and deployment in one loop. The design-to-builder loop is tested locally; operational rollout is next.
+
+### AI Portal
+The product shell meant to bring these tools together behind one entry point.
+
+More experiments are in progress, including a creative studio, a model lab, and a multi-agent council, but they are early or paused.
 
 ## The Grok Bot team
 
